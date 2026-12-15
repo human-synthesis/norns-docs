@@ -12,6 +12,7 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "norns check",
     "check:svelte": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
+    "icons": "bun node_modules/@human-synthesis/norns-ui/src/tools/icons.mjs src/lib/icons.json src",
     "lint": "norns lint",
     "deploy": "bun run build && wrangler deploy"
   },
@@ -31,6 +32,7 @@
     "wrangler": "^4.167.0"
   },
   "dependencies": {
+    "@iconify/svelte": "^5.2.5",
     "marked": "^18",
     "shiki": "^4"
   },

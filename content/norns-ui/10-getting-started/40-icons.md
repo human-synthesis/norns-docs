@@ -1,16 +1,26 @@
 ---
 title: Icons
-description: Iconify through @iconify/svelte, with the Lucide collection bundled; register it once, then use <Icon> anywhere.
+description: Iconify through @iconify/svelte, with Lucide names; register the icons you use, then use <Icon> anywhere.
 ---
 
-The library depends on `@iconify/svelte` and `@iconify-json/lucide`. Register the collection once in your app entry so icons render on the server and the client:
+The icons the components use themselves are built in. Your own have to be registered: the library never fetches icons over the network, and an icon that is not registered shows an empty box and a warning in dev.
+
+Collect the icons your source names into one small file. The full collection is about 88 KB gzip.
+
+```sh
+bun node_modules/@human-synthesis/norns-ui/src/tools/icons.mjs src/lib/icons.json src
+```
+
+Register it in the root layout, so it works on the server and in the browser:
 
 ```civet
-// src/routes/+layout.c (or any module loaded once)
+// src/routes/+layout.c
 import { addCollection } from '@iconify/svelte'
-import lucide from '@iconify-json/lucide/icons.json'
-addCollection lucide
+import icons from '$lib/icons.json'
+addCollection icons
 ```
+
+Run the command again after adding an icon, and with `--check` in CI. It finds names written out in full, not names built from parts.
 
 Then:
 
