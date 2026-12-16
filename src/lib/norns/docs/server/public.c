@@ -1,6 +1,9 @@
 import type { Container } from '@human-synthesis/norns/server'
 import type { DocsService } from './service'
 
+// Read while prerendering, before there is a request and its container.
+export { allEntries, allMdEntries } from './repo.js'
+
 // The facade: the only file routes (and, later, other features) import.
 svc := (c: Container) => c.resolve('docs.service') as DocsService
 

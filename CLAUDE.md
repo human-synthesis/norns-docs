@@ -36,41 +36,41 @@ bunx norns diag --template <f.n>  # Svelte source the compiler sees after Pug / 
 
 Deploys and pushes are user-gated: never push or run `wrangler deploy` without an explicit go-ahead in the current conversation.
 
+## Only here
+
+- **Everything is prerendered.** A route that reads request state at runtime will not work in production; the Worker only serves misses.
+- `repo.js` and `markdown.js` are JavaScript on purpose.
+- The build also reports broken internal links (as warnings, until `handleHttpError` is set to `'fail'`).
+- Check through dev: `curl -s localhost:5173/norns/runtime/container | head`, and `/md/…`, `/llms.txt`, `/search.json`.
+
 ## Working with norns (Civet + Pug + Svelte 5)
 
-Civet is great for app code but has rough edges on advanced syntax. **When something doesn't parse or compile in Civet, drop to plain `.js` for that file — don't fight the parser.** Libraries and dense generator/stream/type code belong in `.js` (this repo keeps `repo.js` and `markdown.js` in JavaScript for that reason); routes, components, and feature glue stay in `.c`/`.n`.
+`.c` is Civet, `.n` is a Pug template plus a Civet `<script>`. **When Civet does not parse something, write that file in `.js`**; do not fight the parser.
 
-### Civet pitfalls — do not write these
+**Look things up instead of reading files:**
 
-| Don't | Do | Why |
-|---|---|---|
-| `if x isnt y` | `if x !== y` | `isnt` compiles to a bare identifier reference at runtime |
-| `async *foo()` as class method | callback `foo(onEvent)` or top-level `async function*` | parser rejects async generators in class shorthand |
-| `value := $state ''` then later `value = 'x'` | `value .= $state ''` | `:=` creates `const`; reassigning `$state` needs `let` (which `.=` produces) |
-| `raw: unknown` / `raw: any` as a let-with-type | `raw .= null` (no annotation) or `let raw: any = null` | bare `Type` annotations get read as identifier references |
-| `# comment` | `// comment` | `#` is not a comment in Civet (`# x` compiles to `this.length(x)`); the build fails with "Missing property name after '.'" |
+```sh
+bunx norns map [feature]     # what each feature offers, every route and who may use it
+bunx norns ui [Component]    # props and an example
+bunx norns diag <file>       # the JS Civet makes of it; --template for the Svelte markup of a .n
+bunx norns review [commit]   # permissions, routes, SQL and public functions this change touches
+bunx norns verify            # lint, check, tests, build; prints only what fails
+```
 
-### Pug / `.n` pitfalls — do not write these
+**Syntax.** `x := 1` is const, `x .= 1` is let: `$state` you reassign needs `.=`. In Pug: `attr!="{expr}"`, text `{expr}`, `+if('a')` / `+elseif('b')` / `+else`, `+each('rows as row (row.id)')`, `+snippet('name', arg)`, `| {@render name(x)}`, `| {@html x}`. One element per line; a parse error shows on the line after the mistake. `norns lint` explains the other known traps when you hit one.
 
-| Don't | Do | Why |
-|---|---|---|
-| `{@html foo}` as a top-level Pug line | `\| {@html foo}` (pipe-prefix) | Pug parses leading `{` as a malformed tag |
-| `#{expr}` interpolation in template | `{expr}` (Svelte interpolation) | `#{...}` evaluates at preprocess time, with no runtime data in scope; SSR 500s |
-| `attr="#{expr}"` attribute interpolation | `attr!="{expr}"` (Svelte) | same reason |
-| `+each('row of rows')` | `+each('rows as row')` (Svelte `as` form, optionally `(row.id)` key) | the `of` form is copied verbatim into the block and the Svelte compiler rejects it |
-| `#{expr}` or `.a.b` shorthand across a line break | keep one element per line | Pug is line-oriented; parse errors surface on the *next* line |
+**What no tool tells you:**
 
-Template syntax that works: `+if('cond')` / `+elseif('cond')` / `+else`, `+each('items as item (item.id)')`, `+snippet('name', arg)` with `| {@render name(x)}`, `attr!="{expr}"` for Svelte expressions, `.a.b` class shorthand (Tailwind variants and fractions like `.hover:bg-x.gap-2.5` are rewritten for you), `svelte:head` as a tag.
+- `raw: any` alone on a line is not a declaration: write `raw .= null` or `let raw: any = null`.
+- `x = y if (a)[k]` calls `y`; name the condition first.
+- A layout `load` does not protect form actions: SvelteKit runs `?/action` first. Use `can:` on the action or route.
+- `page.actions` handlers get `{ input, container, event, user }`; route parameters are in `event.params`.
+- `+page.server.c` actions take `formData`; JSON from `fetch` goes to a `+server.c` route.
+- norns-ui `Tabs` renders only the active panel: fields on the others are not submitted. For a form, toggle `hidden` on your own panels.
+- Bindings and secrets on Cloudflare: `import { env } from 'cloudflare:workers'`. Anything that resolves `db` is bound with `app.bind`, never `single`.
+- There is no `svelte.config.js`: options go flat into `sveltekit(nornsConfig({ … }))` in `vite.config.js`. Keep `server.allowedHosts: true` there.
+- `svelte-check` does not read `.n` or `.c`; `norns check` does.
+- No ORM (hand-written SQL in `repo.c`, or `resource()`), no `bcrypt` / `argon2` / `Bun.password` (`node:crypto` scrypt).
+- `podman-compose restart` keeps old environment variables: `up -d --force-recreate <service>`.
 
-### SvelteKit / norns gotchas
-
-- **`event.locals.container`** is the per-request DI scope set by `contextHandle` in `boot()`. Take `container` from the wrapper context.
-- **`svelte-check` never reads `.n` or `.c` files.** `norns check` is the pass signal for Norns code.
-- **Everything is prerendered.** A route that reads request state at runtime will not work in production; the worker only serves misses.
-
-### Verification workflow — run before claiming done
-
-1. **`bun run lint`** — must show 0 errors.
-2. **`bun run check`** — must exit 0.
-3. **`bun run build`** — the final word; also catches broken internal links (reported as warnings until `handleHttpError` is switched to `'fail'` in `svelte.config.js`).
-4. **`curl` through the dev server** — `curl -s localhost:5173/norns/runtime/container | head`, and `/md/...`, `/llms.txt`, `/search.json`.
+**Done means:** `norns verify` passes, and you requested the changed route through `bun run dev` with `curl`, POST actions included (`-H 'Origin: http://localhost:5173' -H 'Accept: text/html'`).

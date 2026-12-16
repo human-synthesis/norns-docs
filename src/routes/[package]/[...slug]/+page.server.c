@@ -1,5 +1,5 @@
 import { docs } from '$lib/norns/docs/server/public'
-import { allEntries } from '$lib/norns/docs/server/repo'
+import { allEntries } from '$lib/norns/docs/server/public'
 
 // Prerender every page that has a slug; package index pages are reached by
 // crawling the header and sidebar links.

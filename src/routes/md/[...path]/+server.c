@@ -1,5 +1,5 @@
 import { docs } from '$lib/norns/docs/server/public'
-import { allMdEntries } from '$lib/norns/docs/server/repo'
+import { allMdEntries } from '$lib/norns/docs/server/public'
 
 // Raw Markdown twin of every page, for agents and for copy/paste:
 //   /md/norns.md                          the package index
