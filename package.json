@@ -12,15 +12,14 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "norns check",
     "check:svelte": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
-    "icons": "bun node_modules/@human-synthesis/norns-ui/src/tools/icons.mjs src/lib/icons.json src",
     "lint": "norns lint",
     "deploy": "bun run build && wrangler deploy"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",
-    "@human-synthesis/norns": "^0.0.20",
-    "@human-synthesis/norns-core": "^0.0.12",
-    "@human-synthesis/norns-ui": "^0.0.15",
+    "@human-synthesis/norns": "^0.0.21",
+    "@human-synthesis/norns-core": "^0.0.13",
+    "@human-synthesis/norns-ui": "^0.0.20",
     "@sveltejs/adapter-cloudflare": "^9",
     "@sveltejs/kit": "^3.4.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
@@ -32,7 +31,6 @@
     "wrangler": "^4.167.0"
   },
   "dependencies": {
-    "@iconify/svelte": "^5.2.5",
     "marked": "^18",
     "shiki": "^4"
   },
