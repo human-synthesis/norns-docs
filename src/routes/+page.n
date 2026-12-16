@@ -6,8 +6,7 @@ section.landing-hero
 	.landing-hero-inner
 		p.landing-eyebrow Documentation
 		h1.landing-title
-			GradientText Norns
-			|  platform docs
+			| Norns platform docs
 		p.landing-lede SvelteKit with Pug + Civet, a small opinionated runtime, a component library and a token-efficient wire format. One site, one section per package.
 		.landing-actions
 			Btn(variant="primary" icon="lucide:rocket" href="/norns/getting-started/install") Get started
