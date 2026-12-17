@@ -41,7 +41,6 @@ src/
     md/[package]/[...slug]/+server.c      Markdown twin of every page
     search.json, llms.txt, llms-full.txt, sitemap.xml
 wrangler.toml                             Workers config, custom domain
-.github/workflows/deploy.yml              lint, check, build, deploy on push to main
 ```
 
 ## Content conventions
@@ -54,7 +53,7 @@ wrangler.toml                             Workers config, custom domain
 
 ## Deploy
 
-Cloudflare Workers with static assets, everything prerendered. `bun run deploy` builds and runs `wrangler deploy`; the workflow does the same on push to `main` and needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+Cloudflare Workers with static assets, everything prerendered. `bun run deploy` builds and runs `wrangler deploy`. Deploys are run by hand, with a logged-in wrangler; run `bun run lint` and `bun run check` first.
 
 ## License
 

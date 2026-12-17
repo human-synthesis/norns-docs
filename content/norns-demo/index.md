@@ -18,7 +18,7 @@ The dev server gets `event.platform.env.DB` from adapter-cloudflare's platform p
 - [Notes](/norns-demo/notes) — D1, dynamic routes, form actions, valibot, error pages, SSR `load`, the DI container, the facade boundary, the page wrappers, and a TRON endpoint in schema mode.
 - [Tic-tac-toe](/norns-demo/tic-tac-toe) — multi-component composition, `$props` with defaults, Svelte stores, `$state` / `$effect`, scoped CSS and a small AI heuristic.
 - [UI showcase](/norns-demo/ui-showcase) — every norns-ui component with live props.
-- [Deploy](/norns-demo/deploy) — the Workers + D1 setup and the GitHub Actions workflow.
+- [Deploy](/norns-demo/deploy) — the Workers + D1 setup and the deploy commands.
 
 Each example exists twice, once in Norns (`src/routes/examples/norns/`, `src/lib/norns/`) and once in vanilla SvelteKit (`src/routes/examples/svelte/`, `src/lib/svelte/`), so the two can be compared line for line. Do not "convert" the vanilla side; it is the control group.
 

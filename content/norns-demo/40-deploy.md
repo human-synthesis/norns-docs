@@ -1,6 +1,6 @@
 ---
 title: Deploy
-description: The Workers + D1 configuration and the GitHub Actions workflow that applies migrations and deploys on push.
+description: The Workers + D1 configuration and the commands that apply migrations and deploy.
 ---
 
 `wrangler.toml`:
@@ -29,9 +29,7 @@ database_id = "<output of wrangler d1 create>"
 migrations_dir = "migrations/notes"
 ```
 
-`.github/workflows/deploy.yml` runs on every push to `main`: `bun install`, `bun run lint`, `bun run build`, then `wrangler d1 migrations apply norns-demo-notes --remote` and `wrangler deploy` through `cloudflare/wrangler-action`. It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit and D1: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-
-By hand, with a logged-in wrangler:
+Deploys are run by hand, with a logged-in wrangler:
 
 ```sh
 bun run db:migrate:remote
