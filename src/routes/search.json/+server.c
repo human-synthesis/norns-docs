@@ -5,5 +5,6 @@ import { docs } from '$lib/norns/docs/server/public'
 export prerender := true
 
 export GET := route
+	public: true
 	handler: ({ container }) =>
 		docs(container).search()

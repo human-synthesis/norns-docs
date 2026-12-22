@@ -6,6 +6,7 @@ import { allEntries } from '$lib/norns/docs/server/public'
 export entries := => allEntries()
 
 export load := page.load
+	public: true
 	handler: async ({ container, params }) =>
 		doc := await docs(container).page params.package, params.slug
 		throw error 404, 'No such page' unless doc

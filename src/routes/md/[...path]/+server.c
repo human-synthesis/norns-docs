@@ -10,6 +10,7 @@ export prerender := true
 export entries := => allMdEntries()
 
 export GET := route
+	public: true
 	handler: async ({ container, event }) =>
 		// route() hands over `event`, not `params` (only page.load does).
 		path := String(event.params.path ?? '').replace(/\.md$/, '')

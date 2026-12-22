@@ -71,8 +71,7 @@ export default defineConfig({
 			})
 		)
 	],
-	// Accept reverse-proxied Host headers in dev (norns lint: vite/allowed-hosts).
-	server: { allowedHosts: true },
+	// Dev behind a proxy: put its host names in .env.local, NORNS_ALLOWED_HOSTS=dev.example.com
 	define: { __NORNS_VERSIONS__: JSON.stringify(versions) },
 	// In workspace mode @human-synthesis/norns is a symlink into the kit fork,
 	// which has its own @sveltejs/kit under pnpm. Bundling norns through Vite

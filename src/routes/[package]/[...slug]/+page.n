@@ -11,6 +11,7 @@ svelte:head
 			+if('data.doc.description')
 				p.docs-lede {data.doc.description}
 		.prose-docs
+			//- norns-allow pug/raw-html: rendered at build time from this repository's own Markdown
 			| {@html data.doc.html}
 		footer.docs-article-footer
 			nav.docs-pager(aria-label="Previous and next page")
